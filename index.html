@@ -139,24 +139,200 @@
         gridHelper.position.y = 0.01;
         scene.add(gridHelper);
 
-        // Criar o bloco principal
-        const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
-        const blockMaterial = new THREE.MeshStandardMaterial({ 
-            color: 0xFF6347, // Vermelho tomate
-            roughness: 0.5,
-            metalness: 0.3
+        // Criar o boneco quadriculado (estilo blocky/voxel)
+        const character = new THREE.Group();
+        
+        // Materiais do personagem
+        const skinMaterial = new THREE.MeshStandardMaterial({ color: 0xFFDBB4, roughness: 0.7 });
+        const shirtMaterial = new THREE.MeshStandardMaterial({ color: 0x3498DB, roughness: 0.6 });
+        const pantsMaterial = new THREE.MeshStandardMaterial({ color: 0x2C3E50, roughness: 0.6 });
+        const shoeMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.8 });
+        const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x4A3728, roughness: 0.9 });
+        const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
+        
+        // Função para adicionar bordas
+        function addEdges(mesh) {
+            const edges = new THREE.EdgesGeometry(mesh.geometry);
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 });
+            const edgeLines = new THREE.LineSegments(edges, lineMaterial);
+            mesh.add(edgeLines);
+        }
+        
+        // Cabeça
+        const headGeometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+        const head = new THREE.Mesh(headGeometry, skinMaterial);
+        head.position.y = 1.65;
+        head.castShadow = true;
+        addEdges(head);
+        character.add(head);
+        
+        // Cabelo
+        const hairGeometry = new THREE.BoxGeometry(0.52, 0.2, 0.52);
+        const hair = new THREE.Mesh(hairGeometry, hairMaterial);
+        hair.position.y = 1.85;
+        hair.castShadow = true;
+        addEdges(hair);
+        character.add(hair);
+        
+        // Olhos
+        const eyeGeometry = new THREE.BoxGeometry(0.08, 0.08, 0.05);
+        const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+        leftEye.position.set(-0.12, 1.68, 0.26);
+        character.add(leftEye);
+        
+        const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
+        rightEye.position.set(0.12, 1.68, 0.26);
+        character.add(rightEye);
+        
+        // Corpo/Torso
+        const torsoGeometry = new THREE.BoxGeometry(0.5, 0.6, 0.3);
+        const torso = new THREE.Mesh(torsoGeometry, shirtMaterial);
+        torso.position.y = 1.1;
+        torso.castShadow = true;
+        addEdges(torso);
+        character.add(torso);
+        
+        // Braço esquerdo
+        const armGeometry = new THREE.BoxGeometry(0.2, 0.55, 0.2);
+        const leftArm = new THREE.Mesh(armGeometry, shirtMaterial);
+        leftArm.position.set(-0.35, 1.1, 0);
+        leftArm.castShadow = true;
+        addEdges(leftArm);
+        character.add(leftArm);
+        
+        // Mão esquerda
+        const handGeometry = new THREE.BoxGeometry(0.18, 0.15, 0.18);
+        const leftHand = new THREE.Mesh(handGeometry, skinMaterial);
+        leftHand.position.set(-0.35, 0.75, 0);
+        leftHand.castShadow = true;
+        addEdges(leftHand);
+        character.add(leftHand);
+        
+        // Braço direito
+        const rightArm = new THREE.Mesh(armGeometry, shirtMaterial);
+        rightArm.position.set(0.35, 1.1, 0);
+        rightArm.castShadow = true;
+        addEdges(rightArm);
+        character.add(rightArm);
+        
+        // Mão direita
+        const rightHand = new THREE.Mesh(handGeometry, skinMaterial);
+        rightHand.position.set(0.35, 0.75, 0);
+        rightHand.castShadow = true;
+        addEdges(rightHand);
+        character.add(rightHand);
+        
+        // Perna esquerda
+        const legGeometry = new THREE.BoxGeometry(0.22, 0.5, 0.25);
+        const leftLeg = new THREE.Mesh(legGeometry, pantsMaterial);
+        leftLeg.position.set(-0.13, 0.55, 0);
+        leftLeg.castShadow = true;
+        addEdges(leftLeg);
+        character.add(leftLeg);
+        
+        // Perna direita
+        const rightLeg = new THREE.Mesh(legGeometry, pantsMaterial);
+        rightLeg.position.set(0.13, 0.55, 0);
+        rightLeg.castShadow = true;
+        addEdges(rightLeg);
+        character.add(rightLeg);
+        
+        // Pé esquerdo
+        const footGeometry = new THREE.BoxGeometry(0.22, 0.12, 0.32);
+        const leftFoot = new THREE.Mesh(footGeometry, shoeMaterial);
+        leftFoot.position.set(-0.13, 0.06, 0.03);
+        leftFoot.castShadow = true;
+        addEdges(leftFoot);
+        character.add(leftFoot);
+        
+        // Pé direito
+        const rightFoot = new THREE.Mesh(footGeometry, shoeMaterial);
+        rightFoot.position.set(0.13, 0.06, 0.03);
+        rightFoot.castShadow = true;
+        addEdges(rightFoot);
+        character.add(rightFoot);
+        
+        scene.add(character);
+        
+        // Referência para o bloco (agora é o personagem)
+        const block = character;
+        
+        // Criar árvores
+        function createTree(x, z) {
+            const tree = new THREE.Group();
+            
+            // Tronco
+            const trunkGeometry = new THREE.BoxGeometry(0.4, 1.5, 0.4);
+            const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.9 });
+            const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+            trunk.position.y = 0.75;
+            trunk.castShadow = true;
+            trunk.receiveShadow = true;
+            addEdges(trunk);
+            tree.add(trunk);
+            
+            // Folhas (3 camadas de blocos)
+            const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x228B22, roughness: 0.8 });
+            
+            // Camada inferior (maior)
+            const leaves1Geometry = new THREE.BoxGeometry(2, 0.8, 2);
+            const leaves1 = new THREE.Mesh(leaves1Geometry, leafMaterial);
+            leaves1.position.y = 1.9;
+            leaves1.castShadow = true;
+            leaves1.receiveShadow = true;
+            addEdges(leaves1);
+            tree.add(leaves1);
+            
+            // Camada do meio
+            const leaves2Geometry = new THREE.BoxGeometry(1.5, 0.8, 1.5);
+            const leaves2 = new THREE.Mesh(leaves2Geometry, leafMaterial);
+            leaves2.position.y = 2.6;
+            leaves2.castShadow = true;
+            leaves2.receiveShadow = true;
+            addEdges(leaves2);
+            tree.add(leaves2);
+            
+            // Camada superior (menor)
+            const leaves3Geometry = new THREE.BoxGeometry(0.8, 0.6, 0.8);
+            const leaves3 = new THREE.Mesh(leaves3Geometry, leafMaterial);
+            leaves3.position.y = 3.2;
+            leaves3.castShadow = true;
+            leaves3.receiveShadow = true;
+            addEdges(leaves3);
+            tree.add(leaves3);
+            
+            tree.position.set(x, 0, z);
+            return tree;
+        }
+        
+        // Adicionar várias árvores ao cenário
+        const treePositions = [
+            { x: 5, z: 5 },
+            { x: -6, z: 4 },
+            { x: 8, z: -3 },
+            { x: -4, z: -7 },
+            { x: 3, z: -8 },
+            { x: -8, z: -2 },
+            { x: 10, z: 8 },
+            { x: -10, z: 10 },
+            { x: 12, z: -10 },
+            { x: -5, z: 12 },
+            { x: 7, z: 12 },
+            { x: -12, z: -8 },
+            { x: 15, z: 3 },
+            { x: -15, z: -5 },
+            { x: 0, z: 15 },
+            { x: -18, z: 0 },
+            { x: 18, z: -12 },
+            { x: -8, z: 18 },
+            { x: 14, z: -18 },
+            { x: -20, z: 15 }
+        ];
+        
+        treePositions.forEach(pos => {
+            const tree = createTree(pos.x, pos.z);
+            scene.add(tree);
         });
-        const block = new THREE.Mesh(blockGeometry, blockMaterial);
-        block.position.y = 0.5;
-        block.castShadow = true;
-        block.receiveShadow = true;
-        scene.add(block);
-
-        // Adicionar bordas ao bloco
-        const edges = new THREE.EdgesGeometry(blockGeometry);
-        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x000000 });
-        const blockEdges = new THREE.LineSegments(edges, lineMaterial);
-        block.add(blockEdges);
 
         // Variáveis de controle
         const moveSpeed = 0.15;
@@ -180,14 +356,14 @@
             keys[e.code] = true;
             
             // Pulo
-            if ((e.code === 'Space' || e.key === ' ') && !isJumping && block.position.y <= 0.51) {
+            if ((e.code === 'Space' || e.key === ' ') && !isJumping && block.position.y <= 0.01) {
                 velocityY = jumpForce;
                 isJumping = true;
             }
             
             // Reset
             if (e.key.toLowerCase() === 'r') {
-                block.position.set(0, 0.5, 0);
+                block.position.set(0, 0, 0);
                 block.rotation.set(0, 0, 0);
                 velocityY = 0;
                 isJumping = false;
@@ -302,8 +478,8 @@
             block.position.y += velocityY;
 
             // Verificar colisão com o chão
-            if (block.position.y <= 0.5) {
-                block.position.y = 0.5;
+            if (block.position.y <= 0) {
+                block.position.y = 0;
                 velocityY = 0;
                 isJumping = false;
             }
