@@ -192,65 +192,81 @@
         addEdges(torso);
         character.add(torso);
         
-        // Braço esquerdo
+        // Grupo do braço esquerdo (para animação)
+        const leftArmGroup = new THREE.Group();
+        leftArmGroup.position.set(-0.35, 1.35, 0);
+        
         const armGeometry = new THREE.BoxGeometry(0.2, 0.55, 0.2);
         const leftArm = new THREE.Mesh(armGeometry, shirtMaterial);
-        leftArm.position.set(-0.35, 1.1, 0);
+        leftArm.position.set(0, -0.25, 0);
         leftArm.castShadow = true;
         addEdges(leftArm);
-        character.add(leftArm);
+        leftArmGroup.add(leftArm);
         
-        // Mão esquerda
         const handGeometry = new THREE.BoxGeometry(0.18, 0.15, 0.18);
         const leftHand = new THREE.Mesh(handGeometry, skinMaterial);
-        leftHand.position.set(-0.35, 0.75, 0);
+        leftHand.position.set(0, -0.6, 0);
         leftHand.castShadow = true;
         addEdges(leftHand);
-        character.add(leftHand);
+        leftArmGroup.add(leftHand);
         
-        // Braço direito
+        character.add(leftArmGroup);
+        
+        // Grupo do braço direito (para animação)
+        const rightArmGroup = new THREE.Group();
+        rightArmGroup.position.set(0.35, 1.35, 0);
+        
         const rightArm = new THREE.Mesh(armGeometry, shirtMaterial);
-        rightArm.position.set(0.35, 1.1, 0);
+        rightArm.position.set(0, -0.25, 0);
         rightArm.castShadow = true;
         addEdges(rightArm);
-        character.add(rightArm);
+        rightArmGroup.add(rightArm);
         
-        // Mão direita
         const rightHand = new THREE.Mesh(handGeometry, skinMaterial);
-        rightHand.position.set(0.35, 0.75, 0);
+        rightHand.position.set(0, -0.6, 0);
         rightHand.castShadow = true;
         addEdges(rightHand);
-        character.add(rightHand);
+        rightArmGroup.add(rightHand);
         
-        // Perna esquerda
+        character.add(rightArmGroup);
+        
+        // Grupo da perna esquerda (para animação)
+        const leftLegGroup = new THREE.Group();
+        leftLegGroup.position.set(-0.13, 0.8, 0);
+        
         const legGeometry = new THREE.BoxGeometry(0.22, 0.5, 0.25);
         const leftLeg = new THREE.Mesh(legGeometry, pantsMaterial);
-        leftLeg.position.set(-0.13, 0.55, 0);
+        leftLeg.position.set(0, -0.25, 0);
         leftLeg.castShadow = true;
         addEdges(leftLeg);
-        character.add(leftLeg);
+        leftLegGroup.add(leftLeg);
         
-        // Perna direita
-        const rightLeg = new THREE.Mesh(legGeometry, pantsMaterial);
-        rightLeg.position.set(0.13, 0.55, 0);
-        rightLeg.castShadow = true;
-        addEdges(rightLeg);
-        character.add(rightLeg);
-        
-        // Pé esquerdo
         const footGeometry = new THREE.BoxGeometry(0.22, 0.12, 0.32);
         const leftFoot = new THREE.Mesh(footGeometry, shoeMaterial);
-        leftFoot.position.set(-0.13, 0.06, 0.03);
+        leftFoot.position.set(0, -0.56, 0.03);
         leftFoot.castShadow = true;
         addEdges(leftFoot);
-        character.add(leftFoot);
+        leftLegGroup.add(leftFoot);
         
-        // Pé direito
+        character.add(leftLegGroup);
+        
+        // Grupo da perna direita (para animação)
+        const rightLegGroup = new THREE.Group();
+        rightLegGroup.position.set(0.13, 0.8, 0);
+        
+        const rightLeg = new THREE.Mesh(legGeometry, pantsMaterial);
+        rightLeg.position.set(0, -0.25, 0);
+        rightLeg.castShadow = true;
+        addEdges(rightLeg);
+        rightLegGroup.add(rightLeg);
+        
         const rightFoot = new THREE.Mesh(footGeometry, shoeMaterial);
-        rightFoot.position.set(0.13, 0.06, 0.03);
+        rightFoot.position.set(0, -0.56, 0.03);
         rightFoot.castShadow = true;
         addEdges(rightFoot);
-        character.add(rightFoot);
+        rightLegGroup.add(rightFoot);
+        
+        character.add(rightLegGroup);
         
         scene.add(character);
         
@@ -349,6 +365,14 @@
         const gravity = -0.02;
         const jumpForce = 0.3;
         let isJumping = false;
+        
+        // Variáveis para animação de caminhada
+        let walkCycle = 0;
+        const walkSpeed = 0.3;
+        const legSwingAmount = 0.6;
+        const armSwingAmount = 0.4;
+        let isMoving = false;
+        let targetRotationY = 0;
 
         // Eventos de teclado
         document.addEventListener('keydown', (e) => {
@@ -391,6 +415,11 @@
                 // Mover o bloco baseado no movimento do mouse
                 block.position.x += deltaX * 0.02;
                 block.position.z += deltaY * 0.02;
+                
+                // Rotacionar personagem na direção do movimento do mouse
+                if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
+                    targetRotationY = Math.atan2(deltaX, deltaY);
+                }
                 
                 // Limitar posição dentro do chão
                 block.position.x = Math.max(-24, Math.min(24, block.position.x));
@@ -451,26 +480,68 @@
         function animate() {
             requestAnimationFrame(animate);
 
+            // Calcular direção do movimento
+            let moveX = 0;
+            let moveZ = 0;
+            
             // Movimento com setas e WASD
             if (keys['arrowleft'] || keys['a']) {
-                block.position.x -= moveSpeed;
+                moveX -= moveSpeed;
             }
             if (keys['arrowright'] || keys['d']) {
-                block.position.x += moveSpeed;
+                moveX += moveSpeed;
             }
             if (keys['arrowup'] || keys['w']) {
-                block.position.z -= moveSpeed;
+                moveZ -= moveSpeed;
             }
             if (keys['arrowdown'] || keys['s']) {
-                block.position.z += moveSpeed;
+                moveZ += moveSpeed;
             }
+            
+            // Aplicar movimento
+            block.position.x += moveX;
+            block.position.z += moveZ;
+            
+            // Verificar se está se movendo
+            isMoving = (moveX !== 0 || moveZ !== 0) || isDragging;
+            
+            // Rotacionar personagem na direção do movimento
+            if (moveX !== 0 || moveZ !== 0) {
+                targetRotationY = Math.atan2(moveX, moveZ);
+            }
+            
+            // Suavizar rotação do personagem
+            let rotationDiff = targetRotationY - block.rotation.y;
+            // Normalizar para -PI a PI
+            while (rotationDiff > Math.PI) rotationDiff -= Math.PI * 2;
+            while (rotationDiff < -Math.PI) rotationDiff += Math.PI * 2;
+            block.rotation.y += rotationDiff * 0.15;
 
-            // Rotação do bloco
+            // Rotação manual do personagem
             if (keys['q']) {
-                block.rotation.y += rotateSpeed;
+                targetRotationY += rotateSpeed;
             }
             if (keys['e']) {
-                block.rotation.y -= rotateSpeed;
+                targetRotationY -= rotateSpeed;
+            }
+            
+            // Animação de caminhada
+            if (isMoving && !isJumping) {
+                walkCycle += walkSpeed;
+                
+                // Balançar pernas
+                leftLegGroup.rotation.x = Math.sin(walkCycle) * legSwingAmount;
+                rightLegGroup.rotation.x = Math.sin(walkCycle + Math.PI) * legSwingAmount;
+                
+                // Balançar braços (oposto às pernas)
+                leftArmGroup.rotation.x = Math.sin(walkCycle + Math.PI) * armSwingAmount;
+                rightArmGroup.rotation.x = Math.sin(walkCycle) * armSwingAmount;
+            } else {
+                // Voltar à posição neutra suavemente
+                leftLegGroup.rotation.x *= 0.8;
+                rightLegGroup.rotation.x *= 0.8;
+                leftArmGroup.rotation.x *= 0.8;
+                rightArmGroup.rotation.x *= 0.8;
             }
 
             // Aplicar gravidade e pulo
@@ -492,7 +563,7 @@
             camera.position.x = block.position.x + Math.cos(cameraAngle) * cameraDistance;
             camera.position.z = block.position.z + Math.sin(cameraAngle) * cameraDistance;
             camera.position.y = cameraHeight;
-            camera.lookAt(block.position);
+            camera.lookAt(block.position.clone().add(new THREE.Vector3(0, 1, 0)));
 
             // Atualizar display
             updatePositionDisplay();
