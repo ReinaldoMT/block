@@ -277,51 +277,56 @@
         function createTree(x, z) {
             const tree = new THREE.Group();
             
-            // Tronco
-            const trunkGeometry = new THREE.BoxGeometry(0.4, 1.5, 0.4);
+            // Tronco (maior)
+            const trunkGeometry = new THREE.BoxGeometry(0.8, 3.5, 0.8);
             const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.9 });
             const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
-            trunk.position.y = 0.75;
+            trunk.position.y = 1.75;
             trunk.castShadow = true;
             trunk.receiveShadow = true;
             addEdges(trunk);
             tree.add(trunk);
             
-            // Folhas (3 camadas de blocos)
+            // Folhas (3 camadas de blocos - maiores)
             const leafMaterial = new THREE.MeshStandardMaterial({ color: 0x228B22, roughness: 0.8 });
             
             // Camada inferior (maior)
-            const leaves1Geometry = new THREE.BoxGeometry(2, 0.8, 2);
+            const leaves1Geometry = new THREE.BoxGeometry(4, 1.5, 4);
             const leaves1 = new THREE.Mesh(leaves1Geometry, leafMaterial);
-            leaves1.position.y = 1.9;
+            leaves1.position.y = 4.0;
             leaves1.castShadow = true;
             leaves1.receiveShadow = true;
             addEdges(leaves1);
             tree.add(leaves1);
             
             // Camada do meio
-            const leaves2Geometry = new THREE.BoxGeometry(1.5, 0.8, 1.5);
+            const leaves2Geometry = new THREE.BoxGeometry(3, 1.5, 3);
             const leaves2 = new THREE.Mesh(leaves2Geometry, leafMaterial);
-            leaves2.position.y = 2.6;
+            leaves2.position.y = 5.3;
             leaves2.castShadow = true;
             leaves2.receiveShadow = true;
             addEdges(leaves2);
             tree.add(leaves2);
             
             // Camada superior (menor)
-            const leaves3Geometry = new THREE.BoxGeometry(0.8, 0.6, 0.8);
+            const leaves3Geometry = new THREE.BoxGeometry(1.8, 1.2, 1.8);
             const leaves3 = new THREE.Mesh(leaves3Geometry, leafMaterial);
-            leaves3.position.y = 3.2;
+            leaves3.position.y = 6.5;
             leaves3.castShadow = true;
             leaves3.receiveShadow = true;
             addEdges(leaves3);
             tree.add(leaves3);
             
             tree.position.set(x, 0, z);
+            
+            // Armazenar informações de colisão
+            tree.userData.collisionRadius = 0.9; // Raio de colisão do tronco
+            
             return tree;
         }
         
         // Adicionar várias árvores ao cenário
+        const trees = []; // Array para armazenar árvores para colisão
         const treePositions = [
             { x: 5, z: 5 },
             { x: -6, z: 4 },
@@ -347,6 +352,7 @@
         
         treePositions.forEach(pos => {
             const tree = createTree(pos.x, pos.z);
+            trees.push(tree);
             scene.add(tree);
         });
 
@@ -412,9 +418,16 @@
                 const deltaX = e.clientX - previousMousePosition.x;
                 const deltaY = e.clientY - previousMousePosition.y;
                 
-                // Mover o bloco baseado no movimento do mouse
-                block.position.x += deltaX * 0.02;
-                block.position.z += deltaY * 0.02;
+                // Calcular nova posição
+                let newX = block.position.x + deltaX * 0.02;
+                let newZ = block.position.z + deltaY * 0.02;
+                
+                // Verificar e resolver colisão com árvores
+                const resolved = resolveTreeCollision(block.position.x, block.position.z, newX, newZ);
+                
+                // Aplicar movimento com colisão resolvida
+                block.position.x = resolved.x;
+                block.position.z = resolved.z;
                 
                 // Rotacionar personagem na direção do movimento do mouse
                 if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
@@ -470,6 +483,57 @@
             }
         });
 
+        // Função para verificar colisão com árvores
+        function checkTreeCollision(newX, newZ) {
+            const playerRadius = 0.4; // Raio de colisão do personagem
+            
+            for (const tree of trees) {
+                const treeX = tree.position.x;
+                const treeZ = tree.position.z;
+                const treeRadius = tree.userData.collisionRadius;
+                
+                // Calcular distância entre personagem e árvore
+                const dx = newX - treeX;
+                const dz = newZ - treeZ;
+                const distance = Math.sqrt(dx * dx + dz * dz);
+                
+                // Verificar se há colisão
+                if (distance < (playerRadius + treeRadius)) {
+                    return true; // Há colisão
+                }
+            }
+            return false; // Sem colisão
+        }
+        
+        // Função para resolver colisão (empurrar personagem para fora)
+        function resolveTreeCollision(currentX, currentZ, newX, newZ) {
+            const playerRadius = 0.4;
+            
+            let resolvedX = newX;
+            let resolvedZ = newZ;
+            
+            for (const tree of trees) {
+                const treeX = tree.position.x;
+                const treeZ = tree.position.z;
+                const treeRadius = tree.userData.collisionRadius;
+                const minDistance = playerRadius + treeRadius;
+                
+                const dx = resolvedX - treeX;
+                const dz = resolvedZ - treeZ;
+                const distance = Math.sqrt(dx * dx + dz * dz);
+                
+                if (distance < minDistance) {
+                    // Empurrar o personagem para fora da árvore
+                    const pushDistance = minDistance - distance;
+                    const angle = Math.atan2(dz, dx);
+                    resolvedX += Math.cos(angle) * pushDistance;
+                    resolvedZ += Math.sin(angle) * pushDistance;
+                }
+            }
+            
+            return { x: resolvedX, z: resolvedZ };
+        }
+
         // Atualizar posição na tela
         function updatePositionDisplay() {
             const positionDiv = document.getElementById('position');
@@ -498,9 +562,16 @@
                 moveZ += moveSpeed;
             }
             
-            // Aplicar movimento
-            block.position.x += moveX;
-            block.position.z += moveZ;
+            // Calcular nova posição
+            let newX = block.position.x + moveX;
+            let newZ = block.position.z + moveZ;
+            
+            // Verificar e resolver colisão com árvores
+            const resolved = resolveTreeCollision(block.position.x, block.position.z, newX, newZ);
+            
+            // Aplicar movimento com colisão resolvida
+            block.position.x = resolved.x;
+            block.position.z = resolved.z;
             
             // Verificar se está se movendo
             isMoving = (moveX !== 0 || moveZ !== 0) || isDragging;
