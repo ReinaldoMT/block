@@ -66,6 +66,19 @@
             font-family: monospace;
             z-index: 100;
         }
+        
+        #camera-mode {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #FF9800;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            z-index: 100;
+        }
     </style>
 </head>
 <body>
@@ -80,7 +93,12 @@
             <li><span class="key">R</span> Resetar posição</li>
             <li><span class="key">Mouse</span> Arrastar para mover</li>
             <li><span class="key">Scroll</span> Zoom da câmera</li>
+            <li><span class="key">F1</span> Alternar 1ª/3ª pessoa</li>
         </ul>
+    </div>
+    
+    <div id="camera-mode">
+        🎥 Câmera: 3ª Pessoa
     </div>
     
     <div id="position">
@@ -379,6 +397,10 @@
         const armSwingAmount = 0.4;
         let isMoving = false;
         let targetRotationY = 0;
+        
+        // Modo de câmera (primeira pessoa ou terceira pessoa)
+        let isFirstPerson = false;
+        let firstPersonPitch = 0; // Inclinação vertical da câmera em primeira pessoa
 
         // Eventos de teclado
         document.addEventListener('keydown', (e) => {
@@ -397,6 +419,19 @@
                 block.rotation.set(0, 0, 0);
                 velocityY = 0;
                 isJumping = false;
+            }
+            
+            // Alternar modo de câmera com F1
+            if (e.code === 'F1') {
+                isFirstPerson = !isFirstPerson;
+                const modeDiv = document.getElementById('camera-mode');
+                if (isFirstPerson) {
+                    modeDiv.textContent = '🎥 Câmera: 1ª Pessoa';
+                    modeDiv.style.color = '#2196F3';
+                } else {
+                    modeDiv.textContent = '🎥 Câmera: 3ª Pessoa';
+                    modeDiv.style.color = '#FF9800';
+                }
             }
             
             e.preventDefault();
@@ -630,11 +665,29 @@
             block.position.x = Math.max(-24, Math.min(24, block.position.x));
             block.position.z = Math.max(-24, Math.min(24, block.position.z));
 
-            // Atualizar posição da câmera (orbita ao redor do bloco)
-            camera.position.x = block.position.x + Math.cos(cameraAngle) * cameraDistance;
-            camera.position.z = block.position.z + Math.sin(cameraAngle) * cameraDistance;
-            camera.position.y = cameraHeight;
-            camera.lookAt(block.position.clone().add(new THREE.Vector3(0, 1, 0)));
+            // Atualizar posição da câmera
+            if (isFirstPerson) {
+                // Modo primeira pessoa - câmera na cabeça do personagem
+                const headHeight = 1.7;
+                const lookDistance = 10;
+                
+                // Posição da câmera na cabeça
+                camera.position.x = block.position.x + Math.sin(block.rotation.y) * 0.1;
+                camera.position.y = block.position.y + headHeight;
+                camera.position.z = block.position.z + Math.cos(block.rotation.y) * 0.1;
+                
+                // Olhar na direção que o personagem está virado
+                const lookAtX = block.position.x + Math.sin(block.rotation.y) * lookDistance;
+                const lookAtY = block.position.y + headHeight + Math.sin(firstPersonPitch) * lookDistance;
+                const lookAtZ = block.position.z + Math.cos(block.rotation.y) * lookDistance;
+                camera.lookAt(lookAtX, lookAtY, lookAtZ);
+            } else {
+                // Modo terceira pessoa (padrão) - câmera orbita ao redor do personagem
+                camera.position.x = block.position.x + Math.cos(cameraAngle) * cameraDistance;
+                camera.position.z = block.position.z + Math.sin(cameraAngle) * cameraDistance;
+                camera.position.y = cameraHeight;
+                camera.lookAt(block.position.clone().add(new THREE.Vector3(0, 1, 0)));
+            }
 
             // Atualizar display
             updatePositionDisplay();
