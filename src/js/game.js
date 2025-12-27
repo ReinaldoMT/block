@@ -1,59 +1,59 @@
 /**
- * Loop Principal do Jogo
- * Responsável por: inicialização, game loop, UI
+ * Main Game Loop
+ * Responsible for: initialization, game loop, UI
  */
 
 const Game = {
     /**
-     * Inicializa o jogo
+     * Initializes the game
      */
     init() {
-        // Inicializar sistemas
+        // Initialize systems
         SceneManager.init();
         World.init();
         Controls.init();
 
-        // Criar e adicionar personagem
+        // Create and add character
         const character = Character.create();
         SceneManager.add(character);
 
-        // Inicializar UI
+        // Initialize UI
         this.updatePositionDisplay();
         Inventory.updateUI();
 
-        // Iniciar loop
+        // Start loop
         this.animate();
 
-        console.log('🎮 Jogo inicializado com sucesso!');
+        console.log('🎮 Game initialized successfully!');
     },
 
     /**
-     * Loop principal de animação
+     * Main animation loop
      */
     animate() {
         requestAnimationFrame(() => this.animate());
 
-        // Processar input de movimento
+        // Process movement input
         const { moveX, moveZ } = Controls.getMovementInput();
 
-        // Aplicar movimento
+        // Apply movement
         this.applyMovement(moveX, moveZ);
 
-        // Atualizar personagem
+        // Update character
         Character.update();
 
-        // Atualizar câmera
+        // Update camera
         CameraController.update(Character.group);
 
-        // Atualizar UI
+        // Update UI
         this.updatePositionDisplay();
 
-        // Renderizar
+        // Render
         SceneManager.render();
     },
 
     /**
-     * Aplica movimento ao personagem com colisão
+     * Applies movement to character with collision
      * @param {number} moveX 
      * @param {number} moveZ 
      */
@@ -61,11 +61,11 @@ const Game = {
         const character = Character.group;
         const limit = CONFIG.world.boundaryLimit;
 
-        // Calcular nova posição
+        // Calculate new position
         let newX = character.position.x + moveX;
         let newZ = character.position.z + moveZ;
 
-        // Resolver colisão
+        // Resolve collision
         const resolved = World.resolveCollision(
             character.position.x,
             character.position.z,
@@ -73,21 +73,21 @@ const Game = {
             newZ
         );
 
-        // Aplicar movimento
+        // Apply movement
         character.position.x = Utils.clamp(resolved.x, -limit, limit);
         character.position.z = Utils.clamp(resolved.z, -limit, limit);
 
-        // Atualizar estado
+        // Update state
         Character.state.isMoving = (moveX !== 0 || moveZ !== 0) || Controls.isDragging;
 
-        // Atualizar rotação alvo (apenas em terceira pessoa)
+        // Update target rotation (only in third person)
         if (!CameraController.isFirstPerson && (moveX !== 0 || moveZ !== 0)) {
             Character.state.targetRotationY = Math.atan2(moveX, moveZ);
         }
     },
 
     /**
-     * Atualiza display de posição
+     * Updates position display
      */
     updatePositionDisplay() {
         const positionDiv = document.getElementById('position');

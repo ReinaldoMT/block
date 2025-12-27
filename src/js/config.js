@@ -1,47 +1,47 @@
 /**
- * Configurações globais do jogo
- * Altere estes valores para ajustar o comportamento do jogo
+ * Global game configuration
+ * Change these values to adjust game behavior
  */
 
 const CONFIG = {
-    // Movimento do personagem
+    // Character movement
     movement: {
-        speed: 0.15,          // Velocidade de movimento
-        rotateSpeed: 0.05,    // Velocidade de rotação
-        rotationSmoothing: 0.15  // Suavização da rotação (0-1)
+        speed: 0.15,          // Movement speed
+        rotateSpeed: 0.05,    // Rotation speed
+        rotationSmoothing: 0.15  // Rotation smoothing (0-1)
     },
 
-    // Física
+    // Physics
     physics: {
-        gravity: -0.02,       // Força da gravidade
-        jumpForce: 0.3        // Força do pulo
+        gravity: -0.02,       // Gravity force
+        jumpForce: 0.3        // Jump force
     },
 
-    // Câmera
+    // Camera
     camera: {
-        fov: 75,              // Campo de visão
-        near: 0.1,            // Plano próximo
-        far: 1000,            // Plano distante
-        initialDistance: 8,   // Distância inicial (3ª pessoa)
-        minDistance: 3,       // Zoom mínimo
-        maxDistance: 20,      // Zoom máximo
-        initialHeight: 5,     // Altura inicial
-        minHeight: 2,         // Altura mínima
-        maxHeight: 15,        // Altura máxima
-        firstPersonHeight: 1.7  // Altura da câmera em 1ª pessoa
+        fov: 75,              // Field of view
+        near: 0.1,            // Near plane
+        far: 1000,            // Far plane
+        initialDistance: 8,   // Initial distance (3rd person)
+        minDistance: 3,       // Minimum zoom
+        maxDistance: 20,      // Maximum zoom
+        initialHeight: 5,     // Initial height
+        minHeight: 2,         // Minimum height
+        maxHeight: 15,        // Maximum height
+        firstPersonHeight: 1.7  // Camera height in 1st person
     },
 
-    // Mundo
+    // World
     world: {
-        groundSize: 50,       // Tamanho do chão
-        gridDivisions: 50,    // Divisões da grade
-        boundaryLimit: 24     // Limite de movimento
+        groundSize: 50,       // Ground size
+        gridDivisions: 50,    // Grid divisions
+        boundaryLimit: 24     // Movement boundary limit
     },
 
-    // Árvores
+    // Trees
     trees: {
-        blockSize: 0.8,       // Tamanho do bloco
-        collisionRadius: 0.9, // Raio de colisão
+        blockSize: 0.8,       // Block size
+        collisionRadius: 0.9, // Collision radius
         positions: [
             { x: 5, z: 5 }, { x: -6, z: 4 }, { x: 8, z: -3 },
             { x: -4, z: -7 }, { x: 3, z: -8 }, { x: -8, z: -2 },
@@ -53,20 +53,20 @@ const CONFIG = {
         ]
     },
 
-    // Coleta
+    // Collection
     collection: {
-        maxDistance: 6,       // Distância máxima de coleta
-        playerRadius: 0.4     // Raio de colisão do jogador
+        maxDistance: 6,       // Maximum collection distance
+        playerRadius: 0.4     // Player collision radius
     },
 
-    // Animação de caminhada
+    // Walk animation
     walkAnimation: {
         speed: 0.3,
         legSwing: 0.6,
         armSwing: 0.4
     },
 
-    // Cores
+    // Colors
     colors: {
         sky: 0x87CEEB,
         ground: 0x228B22,
@@ -76,7 +76,7 @@ const CONFIG = {
     }
 };
 
-// Exportar para uso em módulos ES6 (se necessário no futuro)
+// Export for ES6 modules (if needed in the future)
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = CONFIG;
 }

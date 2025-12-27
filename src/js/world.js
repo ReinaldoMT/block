@@ -1,6 +1,6 @@
 /**
- * Criação e gerenciamento do mundo
- * Responsável por: chão, árvores, objetos do cenário
+ * World creation and management
+ * Responsible for: ground, trees, scenery objects
  */
 
 const World = {
@@ -8,7 +8,7 @@ const World = {
     collectibleBlocks: [],
 
     /**
-     * Inicializa o mundo
+     * Initializes the world
      */
     init() {
         this.createGround();
@@ -18,7 +18,7 @@ const World = {
     },
 
     /**
-     * Cria o chão
+     * Creates the ground
      */
     createGround() {
         const size = CONFIG.world.groundSize;
@@ -37,7 +37,7 @@ const World = {
     },
 
     /**
-     * Cria a grade de referência
+     * Creates the reference grid
      */
     createGrid() {
         const { groundSize, gridDivisions } = CONFIG.world;
@@ -52,7 +52,7 @@ const World = {
     },
 
     /**
-     * Cria todas as árvores
+     * Creates all trees
      */
     createTrees() {
         CONFIG.trees.positions.forEach(pos => {
@@ -63,9 +63,9 @@ const World = {
     },
 
     /**
-     * Cria uma árvore feita de blocos individuais
-     * @param {number} x - Posição X
-     * @param {number} z - Posição Z
+     * Creates a tree made of individual blocks
+     * @param {number} x - X position
+     * @param {number} z - Z position
      * @returns {THREE.Group}
      */
     createTree(x, z) {
@@ -81,7 +81,7 @@ const World = {
             roughness: 0.8 
         });
 
-        // Criar tronco (4 blocos de altura)
+        // Create trunk (4 blocks tall)
         for (let y = 0; y < 4; y++) {
             const block = this.createBlock(
                 0, 
@@ -94,7 +94,7 @@ const World = {
             this.collectibleBlocks.push(block);
         }
 
-        // Criar folhas - camada inferior (5x5 sem cantos)
+        // Create leaves - bottom layer (5x5 without corners)
         const leafBaseY = 3.5 * blockSize;
         for (let lx = -2; lx <= 2; lx++) {
             for (let lz = -2; lz <= 2; lz++) {
@@ -111,7 +111,7 @@ const World = {
             }
         }
 
-        // Criar folhas - camada do meio (3x3)
+        // Create leaves - middle layer (3x3)
         const leafMidY = 4.5 * blockSize;
         for (let lx = -1; lx <= 1; lx++) {
             for (let lz = -1; lz <= 1; lz++) {
@@ -127,7 +127,7 @@ const World = {
             }
         }
 
-        // Criar folhas - topo (1 bloco)
+        // Create leaves - top (1 block)
         const leafTopY = 5.5 * blockSize;
         const topBlock = this.createBlock(0, leafTopY, 0, leafMaterial, 'leaf');
         tree.add(topBlock);
@@ -140,12 +140,12 @@ const World = {
     },
 
     /**
-     * Cria um bloco coletável individual
-     * @param {number} x - Posição X local
-     * @param {number} y - Posição Y local
-     * @param {number} z - Posição Z local
-     * @param {THREE.Material} material - Material do bloco
-     * @param {string} type - Tipo do bloco ('wood' ou 'leaf')
+     * Creates an individual collectible block
+     * @param {number} x - Local X position
+     * @param {number} y - Local Y position
+     * @param {number} z - Local Z position
+     * @param {THREE.Material} material - Block material
+     * @param {string} type - Block type ('wood' or 'leaf')
      * @returns {THREE.Mesh}
      */
     createBlock(x, y, z, material, type) {
@@ -165,11 +165,11 @@ const World = {
     },
 
     /**
-     * Verifica colisão com árvores e retorna posição resolvida
-     * @param {number} currentX - Posição X atual
-     * @param {number} currentZ - Posição Z atual
-     * @param {number} newX - Nova posição X desejada
-     * @param {number} newZ - Nova posição Z desejada
+     * Checks tree collision and returns resolved position
+     * @param {number} currentX - Current X position
+     * @param {number} currentZ - Current Z position
+     * @param {number} newX - Desired new X position
+     * @param {number} newZ - Desired new Z position
      * @returns {{x: number, z: number}}
      */
     resolveCollision(currentX, currentZ, newX, newZ) {
@@ -199,7 +199,7 @@ const World = {
     },
 
     /**
-     * Remove um bloco do mundo
+     * Removes a block from the world
      * @param {THREE.Mesh} block 
      */
     removeBlock(block) {

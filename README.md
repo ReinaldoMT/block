@@ -1,137 +1,144 @@
-# Jogo 3D - Bloco Móvel 🎮
 
-Um jogo 3D simples feito com Three.js onde você controla um personagem blocky em um mundo com árvores.
+# 3D Game - Movable Block 🎮
 
-## 📁 Estrutura do Projeto
+A simple 3D game made with Three.js where you control a blocky character in a world with trees.
+
+<img src="screenshot.png" width="100%" />
+
+## 📁 Project Structure
 
 ```
 block/
-├── index.html              # Versão original (arquivo único)
-├── index-modular.html      # Versão modular (recomendada)
+├── index.html              # Original version (single file)
+├── index-modular.html      # Modular version (recommended)
 ├── css/
-│   └── styles.css          # Estilos da UI
+│   └── styles.css          # UI styles
 ├── js/
-│   ├── config.js           # Configurações globais
-│   ├── utils.js            # Funções utilitárias
-│   ├── scene.js            # Gerenciamento da cena Three.js
-│   ├── character.js        # Personagem e animações
-│   ├── world.js            # Mundo, árvores e colisões
-│   ├── inventory.js        # Sistema de inventário
-│   ├── camera.js           # Controle de câmera
-│   ├── controls.js         # Input de teclado/mouse
-│   └── game.js             # Loop principal
+│   ├── config.js           # Global configuration
+│   ├── utils.js            # Utility functions
+│   ├── scene.js            # Three.js scene management
+│   ├── character.js        # Character and animations
+│   ├── world.js            # World, trees, collisions
+│   ├── inventory.js        # Inventory system
+│   ├── camera.js           # Camera control
+│   ├── controls.js         # Keyboard/mouse input
+│   └── game.js             # Main loop
 └── README.md
 ```
 
-## 🎯 Módulos
+## 🎯 Modules
 
 ### config.js
-Configurações centralizadas do jogo. Altere valores aqui para ajustar:
-- Velocidade de movimento
-- Física (gravidade, pulo)
-- Câmera (distância, altura, FOV)
-- Cores do mundo
-- Posições das árvores
+Centralized game settings. Change values here to adjust:
+- Movement speed
+- Physics (gravity, jump)
+- Camera (distance, height, FOV)
+- World colors
+- Tree positions
 
 ### utils.js
-Funções utilitárias compartilhadas:
-- `addEdges()` - Adiciona bordas a meshes
-- `clamp()` - Limita valores
-- `normalizeAngle()` - Normaliza ângulos
-- `distance2D()` - Calcula distância 2D
-- `lerp()` - Interpolação linear
+Shared utility functions:
+- `addEdges()` - Adds edges to meshes
+- `clamp()` - Clamps values
+- `normalizeAngle()` - Normalizes angles
+- `distance2D()` - Calculates 2D distance
+- `lerp()` - Linear interpolation
 
 ### scene.js
-Gerencia a cena Three.js:
-- Criação do renderer
-- Configuração da câmera
-- Iluminação
-- Redimensionamento
+Manages the Three.js scene:
+- Renderer creation
+- Camera setup
+- Lighting
+- Resizing
 
 ### character.js
-Personagem do jogador:
-- Modelo 3D (cabeça, corpo, membros)
-- Animação de caminhada
-- Física (gravidade, pulo)
-- Rotação suave
+Player character:
+- 3D model (head, body, limbs)
+- Walking animation
+- Physics (gravity, jump)
+- Smooth rotation
 
 ### world.js
-Ambiente do jogo:
-- Chão e grade
-- Árvores feitas de blocos
-- Sistema de colisão
-- Blocos coletáveis
+Game environment:
+- Ground and grid
+- Trees made of blocks
+- Collision system
+- Collectible blocks
 
 ### inventory.js
-Sistema de inventário:
-- Contagem de itens
-- Atualização da UI
-- Tipos: madeira e folhas
+Inventory system:
+- Item counting
+- UI updates
+- Types: wood and leaves
 
 ### camera.js
-Controle de câmera:
-- Modo primeira pessoa
-- Modo terceira pessoa
-- Zoom e rotação
+Camera control:
+- First-person mode
+- Third-person mode
+- Zoom and rotation
 
 ### controls.js
-Input do jogador:
-- Teclado (WASD, setas, espaço)
-- Mouse (arrastar, clicar, scroll)
-- Raycasting para coleta
+Player input:
+- Keyboard (WASD, arrows, space)
+- Mouse (drag, click, scroll)
+- Raycasting for collection
 
 ### game.js
-Loop principal:
-- Inicialização
+Main loop:
+- Initialization
 - Game loop
-- Coordenação entre módulos
+- Coordination between modules
 
-## 🎮 Controles
+## 🎮 Controls
 
-| Tecla | Ação |
-|-------|------|
-| ←→ ou AD | Mover esquerda/direita |
-| ↑↓ ou WS | Mover frente/trás |
-| Q/E | Rotacionar personagem |
-| Espaço | Pular |
-| R | Resetar posição |
-| F1 | Alternar 1ª/3ª pessoa |
-| Clique Esq. | Coletar bloco |
-| Botão Meio | Arrastar personagem |
-| Scroll | Zoom |
-| Clique Dir. | Rotacionar câmera |
+| Key        | Action                |
+|------------|-----------------------|
+| ←→ or AD   | Move left/right       |
+| ↑↓ or WS   | Move forward/backward |
+| Q/E        | Rotate character      |
+| Space      | Jump                  |
+| R          | Reset position        |
+| F1         | Toggle 1st/3rd person |
+| Left Click | Collect block         |
+| Middle Btn | Drag character        |
+| Scroll     | Zoom                  |
+| Right Click| Rotate camera         |
 
-## 🔧 Como Executar
+## 🔧 How to Run
 
-1. Abra `index-modular.html` em um servidor web local
-2. Ou use a extensão Live Server do VS Code
+1. Open `index-modular.html` in a local web server
+2. Or use the Live Server extension in VS Code
 
-**Nota:** Devido ao carregamento de scripts, é necessário um servidor HTTP.
+**Note:** Due to script loading, an HTTP server is required.
 
-## 🤖 Dicas para Modificação (Humanos e IA)
+## 🤖 Modification Tips (Humans & AI)
 
-### Para alterar configurações:
-Edite `js/config.js` - todas as constantes estão centralizadas lá.
+### To change settings:
+Edit `js/config.js` - all constants are centralized there.
 
-### Para adicionar novos tipos de blocos:
-1. Adicione a cor em `config.js`
-2. Modifique `world.js` para criar o novo tipo
-3. Atualize `inventory.js` para rastrear o novo item
+### To add new block types:
+1. Add the color in `config.js`
+2. Modify `world.js` to create the new type
+3. Update `inventory.js` to track the new item
 
-### Para adicionar novas mecânicas:
-1. Crie um novo arquivo em `js/`
-2. Adicione o script em `index-modular.html` (ordem importa!)
-3. Integre no `game.js`
+### To add new mechanics:
+1. Create a new file in `js/`
+2. Add the script in `index-modular.html` (order matters!)
+3. Integrate in `game.js`
 
-### Para modificar o personagem:
-Edite `character.js` - cada parte do corpo está separada.
+### To modify the character:
+Edit `character.js` - each body part is separated.
 
-### Para modificar controles:
-Edite `controls.js` - handlers de input organizados por tipo.
+### To modify controls:
+Edit `controls.js` - input handlers are organized by type.
 
-## 📝 Convenções de Código
+## 📝 Code Conventions
 
-- **Objetos singleton** para módulos (ex: `Character`, `World`)
-- **Métodos públicos** documentados com JSDoc
-- **Configurações** centralizadas em `config.js`
-- **Nomes descritivos** em português para UI, inglês para código
+- **Singleton objects** for modules (e.g., `Character`, `World`)
+- **Public methods** documented with JSDoc
+- **Settings** centralized in `config.js`
+- **Descriptive names** in Portuguese for UI, English for code
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).

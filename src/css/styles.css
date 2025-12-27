@@ -1,8 +1,8 @@
 /**
- * Estilos do Jogo 3D
+ * 3D Game Styles
  */
 
-/* Reset básico */
+/* Basic reset */
 * {
     margin: 0;
     padding: 0;
@@ -18,9 +18,9 @@ canvas {
     display: block;
 }
 
-/* ===== Painéis de UI ===== */
+/* ===== UI Panels ===== */
 
-/* Painel de Instruções */
+/* Instructions Panel */
 #instructions {
     position: absolute;
     top: 10px;
@@ -56,7 +56,7 @@ canvas {
     font-family: monospace;
 }
 
-/* Display de Posição */
+/* Position Display */
 #position {
     position: absolute;
     bottom: 10px;
@@ -69,7 +69,7 @@ canvas {
     z-index: 100;
 }
 
-/* Modo de Câmera */
+/* Camera Mode */
 #camera-mode {
     position: absolute;
     top: 10px;
@@ -83,7 +83,7 @@ canvas {
     z-index: 100;
 }
 
-/* Inventário */
+/* Inventory */
 #inventory {
     position: absolute;
     top: 50px;
@@ -97,7 +97,7 @@ canvas {
     z-index: 100;
 }
 
-/* ===== Mira (Crosshair) ===== */
+/* ===== Crosshair ===== */
 #crosshair {
     position: absolute;
     width: 20px;

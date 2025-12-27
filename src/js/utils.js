@@ -1,12 +1,12 @@
 /**
- * Utilitários compartilhados
- * Funções auxiliares usadas em vários módulos
+ * Shared utilities
+ * Helper functions used across multiple modules
  */
 
 const Utils = {
     /**
-     * Adiciona bordas pretas a um mesh
-     * @param {THREE.Mesh} mesh - O mesh para adicionar bordas
+     * Adds black edges to a mesh
+     * @param {THREE.Mesh} mesh - The mesh to add edges to
      */
     addEdges(mesh) {
         const edges = new THREE.EdgesGeometry(mesh.geometry);
@@ -19,10 +19,10 @@ const Utils = {
     },
 
     /**
-     * Limita um valor entre min e max
-     * @param {number} value - Valor a limitar
-     * @param {number} min - Valor mínimo
-     * @param {number} max - Valor máximo
+     * Clamps a value between min and max
+     * @param {number} value - Value to clamp
+     * @param {number} min - Minimum value
+     * @param {number} max - Maximum value
      * @returns {number}
      */
     clamp(value, min, max) {
@@ -30,8 +30,8 @@ const Utils = {
     },
 
     /**
-     * Normaliza um ângulo para estar entre -PI e PI
-     * @param {number} angle - Ângulo em radianos
+     * Normalizes an angle to be between -PI and PI
+     * @param {number} angle - Angle in radians
      * @returns {number}
      */
     normalizeAngle(angle) {
@@ -41,7 +41,7 @@ const Utils = {
     },
 
     /**
-     * Calcula distância 2D entre dois pontos
+     * Calculates 2D distance between two points
      * @param {number} x1 
      * @param {number} z1 
      * @param {number} x2 
@@ -55,10 +55,10 @@ const Utils = {
     },
 
     /**
-     * Interpola linearmente entre dois valores
-     * @param {number} a - Valor inicial
-     * @param {number} b - Valor final
-     * @param {number} t - Fator de interpolação (0-1)
+     * Linearly interpolates between two values
+     * @param {number} a - Start value
+     * @param {number} b - End value
+     * @param {number} t - Interpolation factor (0-1)
      * @returns {number}
      */
     lerp(a, b, t) {

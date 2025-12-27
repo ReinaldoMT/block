@@ -1,6 +1,6 @@
 /**
- * Sistema de Controles
- * Responsável por: input de teclado e mouse
+ * Controls System
+ * Responsible for: keyboard and mouse input
  */
 
 const Controls = {
@@ -10,12 +10,12 @@ const Controls = {
     previousMousePosition: { x: 0, y: 0 },
     mousePosition: { x: 0, y: 0 },
 
-    // Raycaster para detecção de cliques
+    // Raycaster for click detection
     raycaster: new THREE.Raycaster(),
     mouse: new THREE.Vector2(),
 
     /**
-     * Inicializa todos os listeners de controle
+     * Initializes all control listeners
      */
     init() {
         this.setupKeyboard();
@@ -25,7 +25,7 @@ const Controls = {
     },
 
     /**
-     * Configura eventos de teclado
+     * Sets up keyboard events
      */
     setupKeyboard() {
         document.addEventListener('keydown', (e) => this.onKeyDown(e));
@@ -33,13 +33,13 @@ const Controls = {
     },
 
     /**
-     * Handler de tecla pressionada
+     * Key pressed handler
      */
     onKeyDown(e) {
         this.keys[e.key.toLowerCase()] = true;
         this.keys[e.code] = true;
 
-        // Pulo
+        // Jump
         if (e.code === 'Space' || e.key === ' ') {
             Character.jump();
         }
@@ -49,7 +49,7 @@ const Controls = {
             Character.reset();
         }
 
-        // Alternar câmera
+        // Toggle camera
         if (e.code === 'F1') {
             CameraController.toggleMode();
         }
@@ -58,7 +58,7 @@ const Controls = {
     },
 
     /**
-     * Handler de tecla solta
+     * Key released handler
      */
     onKeyUp(e) {
         this.keys[e.key.toLowerCase()] = false;
@@ -66,64 +66,64 @@ const Controls = {
     },
 
     /**
-     * Configura eventos de mouse
+     * Sets up mouse events
      */
     setupMouse() {
         const canvas = SceneManager.renderer.domElement;
 
-        // Botão do meio para arrastar
+        // Middle button to drag
         canvas.addEventListener('mousedown', (e) => this.onMouseDown(e));
         document.addEventListener('mousemove', (e) => this.onMouseMove(e));
         document.addEventListener('mouseup', (e) => this.onMouseUp(e));
 
-        // Scroll para zoom
+        // Scroll to zoom
         canvas.addEventListener('wheel', (e) => {
             CameraController.zoom(e.deltaY);
             e.preventDefault();
         }, { passive: false });
 
-        // Bloquear menu de contexto
+        // Block context menu
         canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     },
 
     /**
-     * Handler de mouse pressionado
+     * Mouse pressed handler
      */
     onMouseDown(e) {
-        // Botão do meio - arrastar personagem
+        // Middle button - drag character
         if (e.button === 1) {
             this.isDragging = true;
             this.previousMousePosition = { x: e.clientX, y: e.clientY };
         }
         
-        // Botão direito - rotacionar câmera
+        // Right button - rotate camera
         if (e.button === 2) {
             this.isRotatingCamera = true;
             this.previousMousePosition = { x: e.clientX, y: e.clientY };
         }
 
-        // Botão esquerdo - coletar bloco
+        // Left button - collect block
         if (e.button === 0) {
             this.collectBlock(e);
         }
     },
 
     /**
-     * Handler de movimento do mouse
+     * Mouse movement handler
      */
     onMouseMove(e) {
-        // Atualizar posição do mouse
+        // Update mouse position
         this.mousePosition = { x: e.clientX, y: e.clientY };
 
         const deltaX = e.clientX - this.previousMousePosition.x;
         const deltaY = e.clientY - this.previousMousePosition.y;
 
-        // Arrastar personagem
+        // Drag character
         if (this.isDragging) {
             this.handleDrag(deltaX, deltaY);
         }
 
-        // Rotacionar câmera
+        // Rotate camera
         if (this.isRotatingCamera) {
             CameraController.rotate(deltaX, deltaY);
         }
@@ -132,7 +132,7 @@ const Controls = {
     },
 
     /**
-     * Handler de mouse solto
+     * Mouse released handler
      */
     onMouseUp(e) {
         if (e.button === 1) this.isDragging = false;
@@ -140,14 +140,14 @@ const Controls = {
     },
 
     /**
-     * Processa arrasto do personagem
+     * Processes character dragging
      */
     handleDrag(deltaX, deltaY) {
         const character = Character.group;
         let newX = character.position.x + deltaX * 0.02;
         let newZ = character.position.z + deltaY * 0.02;
 
-        // Resolver colisão
+        // Resolve collision
         const resolved = World.resolveCollision(
             character.position.x,
             character.position.z,
@@ -158,19 +158,19 @@ const Controls = {
         character.position.x = resolved.x;
         character.position.z = resolved.z;
 
-        // Rotacionar na direção do movimento
+        // Rotate towards movement direction
         if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
             Character.state.targetRotationY = Math.atan2(deltaX, deltaY);
         }
 
-        // Limitar posição
+        // Limit position
         const limit = CONFIG.world.boundaryLimit;
         character.position.x = Utils.clamp(character.position.x, -limit, limit);
         character.position.z = Utils.clamp(character.position.z, -limit, limit);
     },
 
     /**
-     * Configura a mira (crosshair)
+     * Sets up the crosshair
      */
     setupCrosshair() {
         const crosshair = document.getElementById('crosshair');
@@ -184,36 +184,36 @@ const Controls = {
     },
 
     /**
-     * Tenta coletar um bloco na posição do mouse
+     * Attempts to collect a block at mouse position
      */
     collectBlock(event) {
-        // Calcular posição normalizada do mouse
+        // Calculate normalized mouse position
         this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
-        // Configurar raycaster
+        // Set up raycaster
         this.raycaster.setFromCamera(this.mouse, SceneManager.camera);
 
-        // Verificar interseções com blocos
+        // Check intersections with blocks
         const intersects = this.raycaster.intersectObjects(World.collectibleBlocks, false);
 
         if (intersects.length > 0) {
             const hitBlock = intersects[0].object;
             const distance = intersects[0].distance;
 
-            // Verificar distância máxima
+            // Check maximum distance
             if (distance < CONFIG.collection.maxDistance && hitBlock.userData.isCollectible) {
-                // Adicionar ao inventário
+                // Add to inventory
                 Inventory.add(hitBlock.userData.blockType);
                 
-                // Remover do mundo
+                // Remove from world
                 World.removeBlock(hitBlock);
             }
         }
     },
 
     /**
-     * Processa movimento do personagem baseado nas teclas
+     * Processes character movement based on keys
      * @returns {{moveX: number, moveZ: number}}
      */
     getMovementInput() {
@@ -222,7 +222,7 @@ const Controls = {
         let moveZ = 0;
 
         if (CameraController.isFirstPerson) {
-            // Movimento relativo à direção do personagem
+            // Movement relative to character direction
             let forward = 0;
             let strafe = 0;
 
@@ -231,19 +231,19 @@ const Controls = {
             if (this.keys['arrowleft'] || this.keys['a']) strafe += speed;
             if (this.keys['arrowright'] || this.keys['d']) strafe -= speed;
 
-            // Converter para coordenadas globais
+            // Convert to global coordinates
             const rotation = Character.group.rotation.y;
             moveX = Math.sin(rotation) * forward + Math.sin(rotation + Math.PI/2) * strafe;
             moveZ = Math.cos(rotation) * forward + Math.cos(rotation + Math.PI/2) * strafe;
         } else {
-            // Movimento em coordenadas globais
+            // Movement in global coordinates
             if (this.keys['arrowleft'] || this.keys['a']) moveX -= speed;
             if (this.keys['arrowright'] || this.keys['d']) moveX += speed;
             if (this.keys['arrowup'] || this.keys['w']) moveZ -= speed;
             if (this.keys['arrowdown'] || this.keys['s']) moveZ += speed;
         }
 
-        // Rotação manual
+        // Manual rotation
         if (this.keys['q']) {
             Character.state.targetRotationY += CONFIG.movement.rotateSpeed;
         }

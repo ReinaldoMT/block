@@ -1,6 +1,6 @@
 /**
- * Sistema de Inventário
- * Responsável por: contagem de itens, UI do inventário
+ * Inventory System
+ * Responsible for: item counting, inventory UI
  */
 
 const Inventory = {
@@ -10,9 +10,9 @@ const Inventory = {
     },
 
     /**
-     * Adiciona um item ao inventário
-     * @param {string} type - Tipo do item ('wood' ou 'leaf')
-     * @param {number} amount - Quantidade a adicionar
+     * Adds an item to inventory
+     * @param {string} type - Item type ('wood' or 'leaf')
+     * @param {number} amount - Amount to add
      */
     add(type, amount = 1) {
         if (this.items.hasOwnProperty(type)) {
@@ -22,10 +22,10 @@ const Inventory = {
     },
 
     /**
-     * Remove um item do inventário
-     * @param {string} type - Tipo do item
-     * @param {number} amount - Quantidade a remover
-     * @returns {boolean} - Se foi possível remover
+     * Removes an item from inventory
+     * @param {string} type - Item type
+     * @param {number} amount - Amount to remove
+     * @returns {boolean} - Whether removal was successful
      */
     remove(type, amount = 1) {
         if (this.items[type] >= amount) {
@@ -37,7 +37,7 @@ const Inventory = {
     },
 
     /**
-     * Retorna quantidade de um item
+     * Returns item count
      * @param {string} type 
      * @returns {number}
      */
@@ -46,7 +46,7 @@ const Inventory = {
     },
 
     /**
-     * Atualiza a UI do inventário
+     * Updates the inventory UI
      */
     updateUI() {
         const element = document.getElementById('inventory');
@@ -56,7 +56,7 @@ const Inventory = {
     },
 
     /**
-     * Reseta o inventário
+     * Resets the inventory
      */
     reset() {
         this.items.wood = 0;

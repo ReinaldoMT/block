@@ -1,6 +1,6 @@
 /**
- * Gerenciamento da Cena Three.js
- * Responsável por: renderer, câmera, iluminação
+ * Three.js Scene Management
+ * Responsible for: renderer, camera, lighting
  */
 
 const SceneManager = {
@@ -9,7 +9,7 @@ const SceneManager = {
     renderer: null,
 
     /**
-     * Inicializa a cena Three.js
+     * Initializes the Three.js scene
      */
     init() {
         this.createScene();
@@ -21,7 +21,7 @@ const SceneManager = {
     },
 
     /**
-     * Cria a cena principal
+     * Creates the main scene
      */
     createScene() {
         this.scene = new THREE.Scene();
@@ -29,7 +29,7 @@ const SceneManager = {
     },
 
     /**
-     * Cria a câmera perspectiva
+     * Creates the perspective camera
      */
     createCamera() {
         const { fov, near, far } = CONFIG.camera;
@@ -44,7 +44,7 @@ const SceneManager = {
     },
 
     /**
-     * Cria o renderizador WebGL
+     * Creates the WebGL renderer
      */
     createRenderer() {
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -55,19 +55,19 @@ const SceneManager = {
     },
 
     /**
-     * Configura iluminação da cena
+     * Sets up scene lighting
      */
     createLighting() {
-        // Luz ambiente
+        // Ambient light
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
         this.scene.add(ambientLight);
 
-        // Luz direcional (sol)
+        // Directional light (sun)
         const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
         directionalLight.position.set(10, 20, 10);
         directionalLight.castShadow = true;
         
-        // Configurações de sombra
+        // Shadow configuration
         const shadowConfig = directionalLight.shadow;
         shadowConfig.mapSize.width = 2048;
         shadowConfig.mapSize.height = 2048;
@@ -82,7 +82,7 @@ const SceneManager = {
     },
 
     /**
-     * Configura redimensionamento da janela
+     * Sets up window resize handling
      */
     setupResize() {
         window.addEventListener('resize', () => {
@@ -93,21 +93,21 @@ const SceneManager = {
     },
 
     /**
-     * Renderiza a cena
+     * Renders the scene
      */
     render() {
         this.renderer.render(this.scene, this.camera);
     },
 
     /**
-     * Adiciona objeto à cena
+     * Adds object to the scene
      */
     add(object) {
         this.scene.add(object);
     },
 
     /**
-     * Remove objeto da cena
+     * Removes object from the scene
      */
     remove(object) {
         this.scene.remove(object);

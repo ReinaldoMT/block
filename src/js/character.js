@@ -1,12 +1,12 @@
 /**
- * Criação e gerenciamento do personagem
- * Responsável por: modelo 3D, animações, estado
+ * Character creation and management
+ * Responsible for: 3D model, animations, state
  */
 
 const Character = {
     group: null,
     
-    // Partes do corpo (para animação e visibilidade)
+    // Body parts (for animation and visibility)
     parts: {
         head: null,
         hair: null,
@@ -19,7 +19,7 @@ const Character = {
         rightLegGroup: null
     },
 
-    // Estado do personagem
+    // Character state
     state: {
         velocityY: 0,
         isJumping: false,
@@ -29,15 +29,15 @@ const Character = {
     },
 
     /**
-     * Cria o personagem e adiciona à cena
+     * Creates the character and adds to scene
      */
     create() {
         this.group = new THREE.Group();
         
-        // Materiais
+        // Materials
         const materials = this.createMaterials();
         
-        // Criar partes do corpo
+        // Create body parts
         this.createHead(materials);
         this.createTorso(materials);
         this.createArms(materials);
@@ -47,7 +47,7 @@ const Character = {
     },
 
     /**
-     * Cria os materiais do personagem
+     * Creates character materials
      */
     createMaterials() {
         return {
@@ -61,10 +61,10 @@ const Character = {
     },
 
     /**
-     * Cria a cabeça, cabelo e olhos
+     * Creates head, hair and eyes
      */
     createHead(materials) {
-        // Cabeça
+        // Head
         const headGeometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
         this.parts.head = new THREE.Mesh(headGeometry, materials.skin);
         this.parts.head.position.y = 1.65;
@@ -72,7 +72,7 @@ const Character = {
         Utils.addEdges(this.parts.head);
         this.group.add(this.parts.head);
 
-        // Cabelo
+        // Hair
         const hairGeometry = new THREE.BoxGeometry(0.52, 0.2, 0.52);
         this.parts.hair = new THREE.Mesh(hairGeometry, materials.hair);
         this.parts.hair.position.y = 1.85;
@@ -80,7 +80,7 @@ const Character = {
         Utils.addEdges(this.parts.hair);
         this.group.add(this.parts.hair);
 
-        // Olhos
+        // Eyes
         const eyeGeometry = new THREE.BoxGeometry(0.08, 0.08, 0.05);
         
         this.parts.leftEye = new THREE.Mesh(eyeGeometry, materials.eyes);
@@ -93,7 +93,7 @@ const Character = {
     },
 
     /**
-     * Cria o torso
+     * Creates the torso
      */
     createTorso(materials) {
         const torsoGeometry = new THREE.BoxGeometry(0.5, 0.6, 0.3);
@@ -105,13 +105,13 @@ const Character = {
     },
 
     /**
-     * Cria os braços
+     * Creates the arms
      */
     createArms(materials) {
         const armGeometry = new THREE.BoxGeometry(0.2, 0.55, 0.2);
         const handGeometry = new THREE.BoxGeometry(0.18, 0.15, 0.18);
 
-        // Braço esquerdo
+        // Left arm
         this.parts.leftArmGroup = new THREE.Group();
         this.parts.leftArmGroup.position.set(-0.35, 1.35, 0);
 
@@ -129,7 +129,7 @@ const Character = {
 
         this.group.add(this.parts.leftArmGroup);
 
-        // Braço direito
+        // Right arm
         this.parts.rightArmGroup = new THREE.Group();
         this.parts.rightArmGroup.position.set(0.35, 1.35, 0);
 
@@ -149,13 +149,13 @@ const Character = {
     },
 
     /**
-     * Cria as pernas
+     * Creates the legs
      */
     createLegs(materials) {
         const legGeometry = new THREE.BoxGeometry(0.22, 0.5, 0.25);
         const footGeometry = new THREE.BoxGeometry(0.22, 0.12, 0.32);
 
-        // Perna esquerda
+        // Left leg
         this.parts.leftLegGroup = new THREE.Group();
         this.parts.leftLegGroup.position.set(-0.13, 0.8, 0);
 
@@ -173,7 +173,7 @@ const Character = {
 
         this.group.add(this.parts.leftLegGroup);
 
-        // Perna direita
+        // Right leg
         this.parts.rightLegGroup = new THREE.Group();
         this.parts.rightLegGroup.position.set(0.13, 0.8, 0);
 
@@ -193,7 +193,7 @@ const Character = {
     },
 
     /**
-     * Atualiza animação de caminhada
+     * Updates walk animation
      */
     updateWalkAnimation() {
         const { speed, legSwing, armSwing } = CONFIG.walkAnimation;
@@ -202,15 +202,15 @@ const Character = {
         if (this.state.isMoving && !this.state.isJumping) {
             this.state.walkCycle += speed;
 
-            // Balançar pernas
+            // Swing legs
             leftLegGroup.rotation.x = Math.sin(this.state.walkCycle) * legSwing;
             rightLegGroup.rotation.x = Math.sin(this.state.walkCycle + Math.PI) * legSwing;
 
-            // Balançar braços (oposto às pernas)
+            // Swing arms (opposite to legs)
             leftArmGroup.rotation.x = Math.sin(this.state.walkCycle + Math.PI) * armSwing;
             rightArmGroup.rotation.x = Math.sin(this.state.walkCycle) * armSwing;
         } else {
-            // Voltar à posição neutra suavemente
+            // Return to neutral position smoothly
             leftLegGroup.rotation.x *= 0.8;
             rightLegGroup.rotation.x *= 0.8;
             leftArmGroup.rotation.x *= 0.8;
@@ -219,7 +219,7 @@ const Character = {
     },
 
     /**
-     * Atualiza rotação suave do personagem
+     * Updates smooth character rotation
      */
     updateRotation() {
         let rotationDiff = this.state.targetRotationY - this.group.rotation.y;
@@ -228,7 +228,7 @@ const Character = {
     },
 
     /**
-     * Aplica física (gravidade e pulo)
+     * Applies physics (gravity and jump)
      */
     updatePhysics() {
         const { gravity } = CONFIG.physics;
@@ -236,7 +236,7 @@ const Character = {
         this.state.velocityY += gravity;
         this.group.position.y += this.state.velocityY;
 
-        // Colisão com o chão
+        // Ground collision
         if (this.group.position.y <= 0) {
             this.group.position.y = 0;
             this.state.velocityY = 0;
@@ -245,7 +245,7 @@ const Character = {
     },
 
     /**
-     * Faz o personagem pular
+     * Makes the character jump
      */
     jump() {
         if (!this.state.isJumping && this.group.position.y <= 0.01) {
@@ -255,7 +255,7 @@ const Character = {
     },
 
     /**
-     * Reseta posição e estado
+     * Resets position and state
      */
     reset() {
         this.group.position.set(0, 0, 0);
@@ -266,7 +266,7 @@ const Character = {
     },
 
     /**
-     * Define visibilidade das partes da cabeça (para 1ª pessoa)
+     * Sets head parts visibility (for 1st person)
      * @param {boolean} visible 
      */
     setHeadVisible(visible) {
@@ -276,7 +276,7 @@ const Character = {
     },
 
     /**
-     * Atualização completa do personagem (chamada a cada frame)
+     * Full character update (called every frame)
      */
     update() {
         this.updateWalkAnimation();

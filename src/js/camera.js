@@ -1,6 +1,6 @@
 /**
- * Sistema de Câmera
- * Responsável por: modos de câmera, posicionamento, zoom
+ * Camera System
+ * Responsible for: camera modes, positioning, zoom
  */
 
 const CameraController = {
@@ -11,18 +11,18 @@ const CameraController = {
     pitch: 0,
 
     /**
-     * Alterna entre primeira e terceira pessoa
+     * Toggles between first and third person
      */
     toggleMode() {
         this.isFirstPerson = !this.isFirstPerson;
         this.updateModeUI();
         
-        // Atualiza visibilidade da cabeça do personagem
+        // Update character head visibility
         Character.setHeadVisible(!this.isFirstPerson);
     },
 
     /**
-     * Atualiza UI do modo de câmera
+     * Updates camera mode UI
      */
     updateModeUI() {
         const modeDiv = document.getElementById('camera-mode');
@@ -38,8 +38,8 @@ const CameraController = {
     },
 
     /**
-     * Ajusta o zoom da câmera
-     * @param {number} delta - Quantidade de zoom (positivo = afastar)
+     * Adjusts camera zoom
+     * @param {number} delta - Zoom amount (positive = zoom out)
      */
     zoom(delta) {
         this.distance += delta * 0.01;
@@ -51,9 +51,9 @@ const CameraController = {
     },
 
     /**
-     * Rotaciona a câmera (terceira pessoa)
-     * @param {number} deltaX - Movimento horizontal
-     * @param {number} deltaY - Movimento vertical
+     * Rotates the camera (third person)
+     * @param {number} deltaX - Horizontal movement
+     * @param {number} deltaY - Vertical movement
      */
     rotate(deltaX, deltaY) {
         this.angle += deltaX * 0.01;
@@ -66,8 +66,8 @@ const CameraController = {
     },
 
     /**
-     * Atualiza posição da câmera baseado no personagem
-     * @param {THREE.Group} target - O personagem a seguir
+     * Updates camera position based on character
+     * @param {THREE.Group} target - The character to follow
      */
     update(target) {
         const camera = SceneManager.camera;
@@ -80,18 +80,18 @@ const CameraController = {
     },
 
     /**
-     * Atualiza câmera em primeira pessoa
+     * Updates camera in first person
      */
     updateFirstPerson(camera, target) {
         const headHeight = CONFIG.camera.firstPersonHeight;
         const lookDistance = 10;
 
-        // Posição da câmera na cabeça
+        // Camera position at head
         camera.position.x = target.position.x + Math.sin(target.rotation.y) * 0.1;
         camera.position.y = target.position.y + headHeight;
         camera.position.z = target.position.z + Math.cos(target.rotation.y) * 0.1;
 
-        // Olhar na direção que o personagem está virado
+        // Look in the direction the character is facing
         const lookAtX = target.position.x + Math.sin(target.rotation.y) * lookDistance;
         const lookAtY = target.position.y + headHeight + Math.sin(this.pitch) * lookDistance;
         const lookAtZ = target.position.z + Math.cos(target.rotation.y) * lookDistance;
@@ -99,7 +99,7 @@ const CameraController = {
     },
 
     /**
-     * Atualiza câmera em terceira pessoa
+     * Updates camera in third person
      */
     updateThirdPerson(camera, target) {
         camera.position.x = target.position.x + Math.cos(this.angle) * this.distance;
