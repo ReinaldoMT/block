@@ -584,17 +584,41 @@
             let moveZ = 0;
             
             // Movimento com setas e WASD
-            if (keys['arrowleft'] || keys['a']) {
-                moveX -= moveSpeed;
-            }
-            if (keys['arrowright'] || keys['d']) {
-                moveX += moveSpeed;
-            }
-            if (keys['arrowup'] || keys['w']) {
-                moveZ -= moveSpeed;
-            }
-            if (keys['arrowdown'] || keys['s']) {
-                moveZ += moveSpeed;
+            if (isFirstPerson) {
+                // Em primeira pessoa, movimento é relativo à direção do personagem
+                let forward = 0;
+                let strafe = 0;
+                
+                if (keys['arrowup'] || keys['w']) {
+                    forward += moveSpeed;
+                }
+                if (keys['arrowdown'] || keys['s']) {
+                    forward -= moveSpeed;
+                }
+                if (keys['arrowleft'] || keys['a']) {
+                    strafe += moveSpeed;
+                }
+                if (keys['arrowright'] || keys['d']) {
+                    strafe -= moveSpeed;
+                }
+                
+                // Converter movimento local para global baseado na rotação do personagem
+                moveX = Math.sin(block.rotation.y) * forward + Math.sin(block.rotation.y + Math.PI/2) * strafe;
+                moveZ = Math.cos(block.rotation.y) * forward + Math.cos(block.rotation.y + Math.PI/2) * strafe;
+            } else {
+                // Em terceira pessoa, movimento é baseado em coordenadas globais
+                if (keys['arrowleft'] || keys['a']) {
+                    moveX -= moveSpeed;
+                }
+                if (keys['arrowright'] || keys['d']) {
+                    moveX += moveSpeed;
+                }
+                if (keys['arrowup'] || keys['w']) {
+                    moveZ -= moveSpeed;
+                }
+                if (keys['arrowdown'] || keys['s']) {
+                    moveZ += moveSpeed;
+                }
             }
             
             // Calcular nova posição
@@ -612,7 +636,8 @@
             isMoving = (moveX !== 0 || moveZ !== 0) || isDragging;
             
             // Rotacionar personagem na direção do movimento
-            if (moveX !== 0 || moveZ !== 0) {
+            // Em primeira pessoa, não rotacionar automaticamente baseado no movimento
+            if (!isFirstPerson && (moveX !== 0 || moveZ !== 0)) {
                 targetRotationY = Math.atan2(moveX, moveZ);
             }
             
@@ -667,6 +692,11 @@
 
             // Atualizar posição da câmera
             if (isFirstPerson) {
+                // Esconder olhos e cabelo em primeira pessoa
+                leftEye.visible = false;
+                rightEye.visible = false;
+                hair.visible = false;
+                
                 // Modo primeira pessoa - câmera na cabeça do personagem
                 const headHeight = 1.7;
                 const lookDistance = 10;
@@ -682,6 +712,11 @@
                 const lookAtZ = block.position.z + Math.cos(block.rotation.y) * lookDistance;
                 camera.lookAt(lookAtX, lookAtY, lookAtZ);
             } else {
+                // Mostrar olhos e cabelo em terceira pessoa
+                leftEye.visible = true;
+                rightEye.visible = true;
+                hair.visible = true;
+                
                 // Modo terceira pessoa (padrão) - câmera orbita ao redor do personagem
                 camera.position.x = block.position.x + Math.cos(cameraAngle) * cameraDistance;
                 camera.position.z = block.position.z + Math.sin(cameraAngle) * cameraDistance;
