@@ -95,14 +95,10 @@
         
         #crosshair {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
             width: 20px;
             height: 20px;
             pointer-events: none;
             z-index: 100;
-            display: none;
         }
         
         #crosshair::before,
@@ -500,15 +496,12 @@
             if (e.code === 'F1') {
                 isFirstPerson = !isFirstPerson;
                 const modeDiv = document.getElementById('camera-mode');
-                const crosshair = document.getElementById('crosshair');
                 if (isFirstPerson) {
                     modeDiv.textContent = '🎥 Câmera: 1ª Pessoa';
                     modeDiv.style.color = '#2196F3';
-                    crosshair.style.display = 'block';
                 } else {
                     modeDiv.textContent = '🎥 Câmera: 3ª Pessoa';
                     modeDiv.style.color = '#FF9800';
-                    crosshair.style.display = 'none';
                 }
             }
             
@@ -562,6 +555,18 @@
                 isDragging = false;
             }
         });
+        
+        // Atualizar posição da mira para seguir o mouse
+        const crosshair = document.getElementById('crosshair');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            crosshair.style.left = (e.clientX - 10) + 'px';
+            crosshair.style.top = (e.clientY - 10) + 'px';
+        });
 
         // Zoom com scroll
         renderer.domElement.addEventListener('wheel', (e) => {
@@ -576,14 +581,8 @@
             if (event.button !== 0) return;
             
             // Calcular posição do mouse normalizada
-            if (isFirstPerson) {
-                // Em primeira pessoa, sempre mira no centro da tela
-                mouse.x = 0;
-                mouse.y = 0;
-            } else {
-                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-            }
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
             
             // Configurar raycaster
             raycaster.setFromCamera(mouse, camera);
